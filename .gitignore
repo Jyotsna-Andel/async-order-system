@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.log
+*.tsbuildinfo
+
+# local env — never commit secrets; .env.example is the template
+.env
+.env.*
+!.env.example
+
+# load test output
+load-tests/results/
+
+.DS_Store
+Thumbs.db

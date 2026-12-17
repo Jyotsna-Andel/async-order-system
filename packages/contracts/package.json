@@ -1,0 +1,18 @@
+{
+  "name": "@aos/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Message envelope, routing catalog and versioned event/command schemas shared by all services",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,4 @@
+# Keep LF everywhere so Windows checkouts match CI (Linux) and Prettier.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

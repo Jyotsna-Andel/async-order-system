@@ -1,0 +1,53 @@
+# Skeleton. Each message gets a full payload schema via the `add-event-contract` skill.
+asyncapi: 3.0.0
+info:
+  title: Async Food Delivery — Messaging
+  version: 0.1.0
+  description: Commands and events exchanged over RabbitMQ. See docs/contracts/README.md for rules.
+
+servers:
+  local:
+    host: localhost:5672
+    protocol: amqp
+    protocolVersion: 0-9-1
+
+channels:
+  commands:
+    address: aos.commands
+    description: Direct exchange. Routing key = command type. Exactly one owning consumer.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: aos.commands
+          type: direct
+          durable: true
+          autoDelete: false
+    messages: {}
+  events:
+    address: aos.events
+    description: Topic exchange. Routing key = event type. Any number of subscribers.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: aos.events
+          type: topic
+          durable: true
+          autoDelete: false
+    messages: {}
+
+components:
+  schemas:
+    Envelope:
+      type: object
+      required: [messageId, type, version, occurredAt, producer, correlationId, payload]
+      properties:
+        messageId: { type: string, format: uuid }
+        type: { type: string, examples: [payment.authorized] }
+        version: { type: integer, minimum: 1 }
+        occurredAt: { type: string, format: date-time }
+        producer: { type: string }
+        correlationId: { type: string, description: orderId }
+        causationId: { type: string, format: uuid }
+        payload: { type: object }

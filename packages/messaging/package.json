@@ -1,0 +1,23 @@
+{
+  "name": "@aos/messaging",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared reliable-messaging building blocks: outbox/inbox tables, envelope factory, enqueue helper (relay + consumers in later phases)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aos/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "^0.44.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.2",
+    "drizzle-orm": "^0.44.7",
+    "typescript": "^5.9.3"
+  }
+}

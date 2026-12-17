@@ -1,0 +1,83 @@
+# Skeleton. Filled in Phase 1 (order API) and Phase 5 (ops endpoints).
+openapi: 3.1.0
+info:
+  title: Order Service API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3001
+
+paths:
+  /orders:
+    post:
+      summary: Place an order (asynchronous; returns before payment/restaurant/rider steps run)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Client-generated UUID. Same key + same body → same response, one order (ADR-0005).
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaceOrderRequest' }
+      responses:
+        '202':
+          description: Order accepted for processing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderSummary' }
+        '400': { description: Validation error }
+        '422': { description: Idempotency-Key reused with a different request body }
+
+  /orders/{orderId}:
+    get:
+      summary: Current order state + timeline
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderSummary' }
+        '404': { description: Not found }
+
+components:
+  schemas:
+    PlaceOrderRequest:
+      type: object
+      required: [customerId, restaurantId, items, deliveryAddress]
+      properties:
+        customerId: { type: string, format: uuid }
+        restaurantId: { type: string, format: uuid }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [menuItemId, quantity]
+            properties:
+              menuItemId: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1 }
+        deliveryAddress: { type: string }
+    OrderSummary:
+      type: object
+      required: [orderId, status, totalAmount, currency]
+      properties:
+        orderId: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [PLACED, AWAITING_RESTAURANT, PREPARING, OUT_FOR_DELIVERY, DELIVERED, CANCELLED]
+        cancelReason:
+          type: string
+          enum:
+            [
+              PAYMENT_FAILED,
+              PAYMENT_TIMEOUT,
+              RESTAURANT_REJECTED,
+              RESTAURANT_TIMEOUT,
+              NO_RIDER_AVAILABLE,
+            ]
+        totalAmount: { type: integer, description: Minor units (paise) }
+        currency: { type: string, examples: [INR] }
